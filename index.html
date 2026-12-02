@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inscription · IMPACTE ET DOMINE PAR LA PAROLE DE DIEU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--text:#14211f;--muted:#5f6f6c;--accent:#0f766e;--accent2:#14b8a6;--gold:#d4a017;--border:#dbe3e1;--field:#f8faf9;--shadow:0 18px 50px -18px rgba(15,60,55,.35);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1514;--card:#16201f;--text:#eaf2f0;--muted:#9bb0ac;--border:#263836;--field:#101a19;--shadow:0 18px 50px -18px rgba(0,0,0,.7);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1514;--card:#16201f;--text:#eaf2f0;--muted:#9bb0ac;--border:#263836;--field:#101a19;--shadow:0 18px 50px -18px rgba(0,0,0,.7);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0b3b36,#0f766e 55%,#134e4a);color:#fff;padding:44px 20px 92px;text-align:center}
+.blob{position:absolute;border-radius:50%;filter:blur(8px);opacity:.25;animation:float 9s ease-in-out infinite}
+.b1{width:260px;height:260px;background:#14b8a6;top:-90px;right:-70px}
+.b2{width:200px;height:200px;background:#d4a017;bottom:-80px;left:-60px;animation-delay:-4s}
+@keyframes float{50%{transform:translate(18px,22px) scale(1.08)}}
+.wrap{position:relative;max-width:560px;margin:0 auto;animation:up .7s both}
+.badge{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:5px 14px;border-radius:99px;font-size:.78rem;font-weight:600;letter-spacing:.06em;backdrop-filter:blur(6px)}
+h1{font-size:clamp(1.55rem,6.2vw,2.3rem);line-height:1.15;margin:16px 0 10px;font-weight:800;letter-spacing:.01em}
+h1 span{display:block;color:#f3d36b}
+.sub{margin:0 auto;max-width:430px;opacity:.9;font-size:.95rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.chips span{background:rgba(0,0,0,.22);border-radius:99px;padding:6px 13px;font-size:.8rem;font-weight:600}
+main{max-width:540px;margin:-60px auto 0;padding:0 16px 56px;position:relative}
+.steps{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px;font-size:.78rem;font-weight:600;color:#cfe;}
+.steps span{background:rgba(255,255,255,.16);border-radius:99px;padding:5px 12px;color:#e6fffa;transition:.3s}
+.steps span.on{background:#fff;color:var(--accent)}
+.steps span.done{background:#f3d36b;color:#4a3600}
+.steps i{flex:0 0 28px;height:2px;background:rgba(255,255,255,.4)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:24px 22px 26px;box-shadow:var(--shadow);animation:up .6s .1s both}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+label.l{display:block;font-weight:600;font-size:.82rem;margin:16px 0 6px;color:var(--muted)}
+input,select{width:100%;padding:13px 14px;font:inherit;font-size:.95rem;color:var(--text);background:var(--field);border:1.5px solid var(--border);border-radius:12px;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 4px rgba(20,184,166,.2)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:440px){.row{grid-template-columns:1fr}}
+.drop{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:20px;padding:20px 12px;border:2px dashed var(--accent2);border-radius:18px;background:var(--field);cursor:pointer;text-align:center;transition:.2s}
+.drop:hover{background:rgba(20,184,166,.08);transform:translateY(-1px)}
+.drop .ph{font-size:2rem}
+.drop b{font-size:.92rem;color:var(--accent)}
+.drop small{color:var(--muted);font-size:.78rem}
+.drop img{width:104px;height:104px;border-radius:50%;object-fit:cover;border:4px solid var(--accent2);box-shadow:0 8px 22px -8px rgba(15,118,110,.6)}
+.drop.has .ph{display:none}
+button{font:inherit;font-weight:700;cursor:pointer;border-radius:14px;padding:14px 18px;border:0;width:100%;margin-top:18px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 10px 24px -10px rgba(15,118,110,.8);transition:transform .15s,box-shadow .15s,opacity .2s}
+button:hover{transform:translateY(-2px)}button:active{transform:scale(.98)}
+button.sec{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent2);margin-top:10px}
+button:disabled{opacity:.75;cursor:wait}
+button.busy::after{content:"";display:inline-block;width:15px;height:15px;margin-left:10px;vertical-align:-2px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#err{display:none;margin-top:14px;padding:10px 14px;border-radius:12px;background:rgba(220,38,38,.1);color:#dc2626;font-size:.86rem;font-weight:600;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#result{display:none;text-align:center}
+#result h2{margin:10px 0 4px;font-size:1.3rem}
+#result p.s2{margin:0 0 6px;color:var(--muted);font-size:.9rem}
+#result img{width:100%;max-width:420px;border-radius:14px;border:1px solid var(--border);margin-top:12px;box-shadow:var(--shadow)}
+.ok svg{width:64px;height:64px}
+.ok circle{fill:none;stroke:var(--accent2);stroke-width:3;stroke-dasharray:152;stroke-dashoffset:152;animation:draw .7s .1s forwards}
+.ok path{fill:none;stroke:var(--accent2);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .4s .7s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hint{color:var(--muted);font-size:.8rem;margin-top:12px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<header class="hero">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="wrap">
+    <span class="badge">✦ INSCRIPTION OUVERTE</span>
+    <h1>IMPACTE ET DOMINE <span>PAR LA PAROLE DE DIEU</span></h1>
+    <p class="sub">Inscrivez-vous et recevez votre affiche personnalisée avec votre QR code.</p>
+    <div class="chips"><span>📅 Sam. 26 décembre</span><span>🕕 18H GMT</span><span>📍 Maison des Jeunes d’Amadahomé</span></div>
+  </div>
+</header>
+<main>
+  <div class="steps"><span class="on" id="s1">1 · Inscription</span><i></i><span id="s2">2 · Votre affiche</span></div>
+
+  <div class="card" id="formCard">
+    <div class="row">
+      <div><label class="l" for="prenom">Prénom</label><input id="prenom" autocomplete="given-name" placeholder="Votre prénom"></div>
+      <div><label class="l" for="nom">Nom</label><input id="nom" autocomplete="family-name" placeholder="Votre nom"></div>
+    </div>
+    <label class="l" for="email">E-mail</label><input id="email" type="email" autocomplete="email" placeholder="nom@exemple.com">
+    <div class="row">
+      <div><label class="l" for="tel">Téléphone</label><input id="tel" type="tel" autocomplete="tel" placeholder="+228 …"></div>
+      <div><label class="l" for="ville">Ville</label><input id="ville" autocomplete="address-level2" placeholder="Votre ville"></div>
+    </div>
+    <label class="l" for="prog">Programme</label>
+    <select id="prog"><option>IMPACTE ET DOMINE PAR LA PAROLE DE DIEU</option></select>
+    <label class="drop" id="drop" for="photo"><span class="ph">📷</span><img id="prev" alt="" hidden><b id="dropT">Ajouter ma photo de profil</b><small>Touchez pour choisir ou prendre une photo</small></label>
+    <input id="photo" type="file" accept="image/*" hidden>
+    <div id="err"></div>
+    <button id="go" type="button">Générer mon affiche</button>
+  </div>
+
+  <div class="card" id="result">
+    <div class="ok"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M14 27l8 8 16-17"/></svg></div>
+    <h2>Inscription confirmée !</h2>
+    <p class="s2">Voici votre affiche personnalisée. Présentez son QR code à l’entrée.</p>
+    <img id="poster" alt="Votre affiche personnalisée">
+    <button id="dlPng" type="button">Télécharger l’affiche (PNG)</button>
+    <button id="dlPdf" class="sec" type="button">Télécharger en PDF</button>
+    <button class="sec" id="again" type="button">Nouvelle inscription</button>
+    <p class="hint">Sur téléphone, vous pouvez aussi appuyer longuement sur l’image pour l’enregistrer.</p>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyNrHRu3n_dxUvZrJnq7pAGkL-pb_AbVgm4ZDlJyBb0atWma99uhlA7SJZOvGLpGwFZjw/exec"; // URL du déploiement Apps Script
+const $ = id => document.getElementById(id);
+
+async function saveToSheet(d){
+  if (!SCRIPT_URL.startsWith("https://")) return "skip";
+  try {
+    const body = JSON.stringify({ ...d, photo: photoCanvas.toDataURL("image/jpeg", .8).split(",")[1] });
+    const r = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+    return (await r.text()).trim();
+  } catch (e) { console.error(e); return "error"; }
+}
+
+let lastCv = null, lastId = "";
+async function saveFile(filename, blob){
+  let dl = null;
+  try { dl = window.claude ? await claude.use("downloads") : null; } catch (e) {}
+  if (dl) {
+    try { await dl.save({ filename, data: blob }); }
+    catch (e) { if (!e || e.code !== "declined") alert("Téléchargement impossible ici. Appuyez longuement sur l’image pour l’enregistrer."); }
+    return;
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+$("dlPng").onclick = () => lastCv && lastCv.toBlob(b => saveFile("affiche-" + lastId + ".png", b), "image/png");
+$("dlPdf").onclick = () => {
+  if (!lastCv || !window.jspdf) return;
+  const pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "px", format: [800, 1434] });
+  pdf.addImage(lastCv.toDataURL("image/jpeg", .92), "JPEG", 0, 0, 800, 1434);
+  saveFile("affiche-" + lastId + ".pdf", pdf.output("blob"));
+};
+
+function setStep(n){ $("s1").className = n === 1 ? "on" : "done"; $("s2").className = n === 2 ? "on" : ""; }
+function burst(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = $("fx"), x = c.getContext("2d"); c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#14b8a6", "#d4a017", "#f43f5e", "#6366f1", "#ffffff"];
+  const ps = Array.from({ length: 120 }, () => ({ x: innerWidth / 2, y: innerHeight * .35, vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4,
+    s: Math.random() * 8 + 4, c: cols[Math.random() * cols.length | 0], r: Math.random() * 6, vr: (Math.random() - .5) * .4 }));
+  let t = 0;
+  (function f(){
+    x.clearRect(0, 0, c.width, c.height);
+    ps.forEach(p => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); });
+    if (++t < 130) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height);
+  })();
+}
+
+let photoCanvas = null;
+$("photo").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const m = Math.min(im.width, im.height), c = document.createElement("canvas");
+      c.width = c.height = 400;
+      c.getContext("2d").drawImage(im, (im.width-m)/2, (im.height-m)/2, m, m, 0, 0, 400, 400);
+      photoCanvas = c; $("prev").src = c.toDataURL("image/jpeg", .9); $("prev").hidden = false; $("drop").classList.add("has"); $("dropT").textContent = "Changer ma photo";
+    };
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+};
+
+function makeId(){
+  const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let s = "";
+  for (let i = 0; i < 6; i++) s += c[Math.floor(Math.random() * c.length)];
+  return "INS-" + s;
+}
+
+function wrap(ctx, text, x, y, maxW, lh){
+  const words = text.split(" "); let line = "";
+  for (const w of words){
+    const t = line ? line + " " + w : w;
+    if (ctx.measureText(t).width > maxW && line){ ctx.fillText(line, x, y); line = w; y += lh; }
+    else line = t;
+  }
+  ctx.fillText(line, x, y); return y;
+}
+
+function drawPoster(d, qrCanvas, photo){
+  const W = 800, H = 1200;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d");
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, "#0f766e"); g.addColorStop(1, "#134e4a");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "rgba(255,255,255,.07)";
+  ctx.beginPath(); ctx.arc(W, 0, 300, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, H, 240, 0, 7); ctx.fill();
+
+  ctx.textAlign = "center"; ctx.fillStyle = "#fff";
+  ctx.font = "600 28px system-ui,sans-serif";
+  ctx.fillText("BIENVENUE AU PROGRAMME", W/2, 100);
+  ctx.font = "700 40px system-ui,sans-serif";
+  wrap(ctx, d.prog, W/2, 160, 640, 48);
+
+  ctx.fillStyle = "#fff"; ctx.fillRect(60, 250, W - 120, 900);
+
+  const cx = W/2, cy = 370, r = 100;
+  ctx.fillStyle = "#0f766e"; ctx.beginPath(); ctx.arc(cx, cy, r + 8, 0, 7); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.clip();
+  ctx.drawImage(photo, cx - r, cy - r, r * 2, r * 2); ctx.restore();
+
+  ctx.fillStyle = "#12302d"; ctx.font = "800 54px system-ui,sans-serif";
+  let y = wrap(ctx, d.prenom + " " + d.nom.toUpperCase(), W/2, 540, 640, 62);
+  ctx.fillStyle = "#4b5563"; ctx.font = "400 26px system-ui,sans-serif";
+  ctx.fillText(d.ville, W/2, y + 46);
+  ctx.fillText(d.email, W/2, y + 84);
+  ctx.fillText(d.tel, W/2, y + 122);
+
+  const qs = 320, qx = (W - qs) / 2, qy = 730;
+  ctx.drawImage(qrCanvas, qx, qy, qs, qs);
+  ctx.fillStyle = "#0f766e"; ctx.font = "700 32px ui-monospace,monospace";
+  ctx.fillText(d.id, W/2, 1092);
+  ctx.fillStyle = "#6b7280"; ctx.font = "400 20px system-ui,sans-serif";
+  ctx.fillText("Présentez ce QR code à l’entrée", W/2, 1124);
+  return cv;
+}
+
+$("go").onclick = async () => {
+  const d = {
+    prenom: $("prenom").value.trim(), nom: $("nom").value.trim(),
+    email: $("email").value.trim(), tel: $("tel").value.trim(),
+    ville: $("ville").value.trim(), prog: $("prog").value, id: makeId()
+  };
+  const err = $("err");
+  if (!d.prenom || !d.nom || !d.email || !d.tel || !d.ville || !photoCanvas){
+    err.textContent = "Merci de remplir tous les champs et d’ajouter votre photo."; err.style.display = "block"; return;
+  }
+  if (!/^\S+@\S+\.\S+$/.test(d.email)){
+    err.textContent = "Adresse e-mail invalide."; err.style.display = "block"; return;
+  }
+  err.style.display = "none";
+  const btn = $("go"); btn.disabled = true; btn.classList.add("busy"); btn.textContent = "Enregistrement…";
+  const res = await saveToSheet(d);
+  btn.disabled = false; btn.classList.remove("busy"); btn.textContent = "Générer mon affiche";
+  if (res === "duplicate"){ err.textContent = "Cette adresse e-mail est déjà inscrite."; err.style.display = "block"; return; }
+  if (res === "error"){ err.textContent = "Enregistrement impossible, veuillez réessayer."; err.style.display = "block"; return; }
+
+  const box = document.createElement("div");
+  new QRCode(box, {
+    text: [d.id, d.prenom + " " + d.nom, d.email, d.tel, d.prog].join("|"),
+    width: 512, height: 512, correctLevel: QRCode.CorrectLevel.M
+  });
+  setTimeout(() => {
+    const qc = box.querySelector("canvas");
+    const cv = drawPoster(d, qc, photoCanvas); const url = cv.toDataURL("image/png"); lastCv = cv; lastId = d.id;
+    $("poster").src = url;
+    $("formCard").style.display = "none"; $("result").style.display = "block"; setStep(2); burst();
+    window.scrollTo(0, 0);
+  }, 50);
+};
+
+$("again").onclick = () => {
+  ["prenom","nom","email","tel","ville","photo"].forEach(i => $(i).value = ""); photoCanvas = null; $("prev").hidden = true; $("drop").classList.remove("has"); $("dropT").textContent = "Ajouter ma photo de profil"; setStep(1);
+  $("result").style.display = "none"; $("formCard").style.display = "block";
+};
+</script>
+</body>
+</html>
