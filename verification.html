@@ -10,98 +10,152 @@
 :root[data-theme="dark"]{--bg:#0d1514;--card:#16201f;--text:#eaf2f0;--muted:#9bb0ac;--border:#263836;--field:#101a19;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
-header{background:linear-gradient(135deg,#0b3b36,#0f766e);color:#fff;padding:22px 16px;text-align:center}
-header h1{margin:0;font-size:1.25rem}header p{margin:4px 0 0;opacity:.85;font-size:.88rem}
-main{max-width:480px;margin:0 auto;padding:16px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:14px}
+header{background:linear-gradient(135deg,#0b3b36,#0f766e);color:#fff;padding:18px 16px;text-align:center}
+header h1{margin:0;font-size:1.2rem}header p{margin:2px 0 0;opacity:.85;font-size:.85rem}
+main{max-width:480px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:12px}
 label{display:block;font-weight:600;font-size:.82rem;color:var(--muted);margin:0 0 6px}
 input{width:100%;padding:12px 14px;font:inherit;color:var(--text);background:var(--field);border:1.5px solid var(--border);border-radius:12px}
 input:focus{outline:2px solid var(--accent2);outline-offset:1px}
-button{font:inherit;font-weight:700;cursor:pointer;width:100%;padding:13px;margin-top:12px;border:0;border-radius:12px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+button{font:inherit;font-weight:700;cursor:pointer;width:100%;padding:13px;margin-top:10px;border:0;border-radius:12px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2))}
 button.sec{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent2)}
-#cam{position:relative;display:none;border-radius:14px;overflow:hidden;background:#000}
+#cam{position:relative;display:none;border-radius:14px;overflow:hidden;background:#000;margin-top:12px}
 #cam video{width:100%;display:block}
 #cam::after{content:"";position:absolute;inset:18% 18%;border:3px solid rgba(255,255,255,.85);border-radius:16px;pointer-events:none}
 .row{display:flex;gap:8px}.row input{flex:1}.row button{width:auto;margin-top:0;padding:0 18px}
-#res{display:none;text-align:center;border-radius:18px;padding:20px;color:#fff}
-#res.ok{background:#15803d}#res.already{background:#c2410c}#res.bad{background:#b91c1c}
-#res h2{margin:0 0 4px;font-size:1.4rem}
-#res img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid rgba(255,255,255,.9);margin:10px 0}
-#res .n{font-size:1.25rem;font-weight:800}#res .s{opacity:.92;font-size:.92rem}
-#msg{color:var(--muted);font-size:.85rem;margin-top:8px}
+#res{display:none;text-align:center;border-radius:18px;padding:18px;color:#fff;margin-bottom:12px}
+#res.ok{background:#15803d}#res.already{background:#c2410c}#res.bad{background:#b91c1c}#res.wait{background:#475569}
+#res h2{margin:0 0 4px;font-size:1.35rem}
+#res img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid rgba(255,255,255,.9);margin:10px 0 4px}
+#res .n{font-size:1.25rem;font-weight:800}#res .s{opacity:.92;font-size:.92rem}#res .w{margin-top:6px;font-size:.82rem;opacity:.95}
+#msg,#cnt{color:var(--muted);font-size:.85rem;margin-top:8px}
 </style>
 </head>
 <body>
-<header><h1>Vérification à l’entrée</h1><p>Scannez le QR code de l’inscrit</p></header>
+<header><h1>Vérification à l’entrée</h1><p>Scan instantané des QR codes</p></header>
 <main>
+  <div id="res"></div>
   <div class="card">
     <label for="pin">Code secret de l’organisation</label>
     <input id="pin" type="password" autocomplete="off" placeholder="Code secret">
-    <button id="scan" type="button">📷 Scanner un QR code</button>
-    <div id="cam" style="margin-top:12px"><video id="vid" playsinline muted></video></div>
-    <div id="msg"></div>
+    <button id="scan" type="button">📷 Scanner (mode instantané)</button>
+    <div id="cam"><video id="vid" playsinline muted></video></div>
+    <div id="msg"></div><div id="cnt"></div>
+    <button id="refresh" class="sec" type="button">↻ Actualiser la liste des inscrits</button>
   </div>
   <div class="card">
     <label for="manual">Ou saisissez l’identifiant (ex. INS-AB12CD)</label>
     <div class="row"><input id="manual" autocapitalize="characters" placeholder="INS-XXXXXX"><button id="go" type="button">Vérifier</button></div>
   </div>
-  <div id="res"></div>
-  <button id="next" class="sec" type="button" style="display:none">Scanner le suivant</button>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyNrHRu3n_dxUvZrJnq7pAGkL-pb_AbVgm4ZDlJyBb0atWma99uhlA7SJZOvGLpGwFZjw/exec";
 const $ = id => document.getElementById(id);
-let stream = null, scanning = false, busy = false, detector = null;
-const scratch = document.createElement("canvas");
+let list = null, curId = "", lastId = "", lastTs = 0, scanning = false, stream = null, detector = null;
+const pending = new Set(), scratch = document.createElement("canvas");
 const store = {
   get(){ try { return localStorage.getItem("pin") || ""; } catch (e) { return ""; } },
   set(v){ try { localStorage.setItem("pin", v); } catch (e) {} }
 };
 $("pin").value = store.get();
 
-function show(cls, title, d){
+const pad = n => String(n).padStart(2, "0");
+const nowStr = () => { const d = new Date(); return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+
+async function api(body){
+  const r = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ ...body, pin: $("pin").value.trim() }) });
+  return JSON.parse(await r.text());
+}
+
+function show(cls, title, d, warn){
   const r = $("res"); r.className = cls; r.style.display = "block";
-  r.innerHTML = "<h2>" + title + "</h2>" +
-    (d && d.photo ? '<img alt="" src="' + d.photo + '">' : "") +
-    (d && d.name ? '<div class="n"></div><div class="s"></div>' : "");
+  r.innerHTML = "<h2></h2>" + (d && d.name ? '<img id="ph" alt="" hidden><div class="n"></div><div class="s"></div>' : "") + '<div class="w"></div>';
+  r.querySelector("h2").textContent = title;
   if (d && d.name) {
     r.querySelector(".n").textContent = d.name;
     r.querySelector(".s").textContent = [d.id, d.ville, d.tel].filter(Boolean).join(" · ") + (d.time ? "  —  " + d.time : "");
   }
-  $("next").style.display = "block";
-  try { navigator.vibrate && navigator.vibrate(cls === "ok" ? 120 : [120, 80, 120]); } catch (e) {}
+  r.querySelector(".w").textContent = warn || "";
+  window.scrollTo(0, 0);
+  if (cls !== "wait") { try { navigator.vibrate && navigator.vibrate(cls === "ok" ? 120 : [120, 80, 120]); } catch (e) {} }
 }
 
-async function verify(id){
-  const pin = $("pin").value.trim();
-  if (!pin){ $("msg").textContent = "Entrez d’abord le code secret."; return; }
-  store.set(pin);
-  busy = true; $("msg").textContent = "Vérification…";
-  try {
-    const r = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "verify", pin, id }) });
-    const d = JSON.parse(await r.text());
-    $("msg").textContent = "";
-    if (d.status === "ok") show("ok", "✅ INSCRIT — ENTRÉE VALIDÉE", d);
-    else if (d.status === "already") show("already", "⚠️ DÉJÀ ENTRÉ", d);
-    else if (d.status === "unknown") show("bad", "❌ NON INSCRIT", null);
-    else if (d.status === "bad-pin") show("bad", "Code secret incorrect", null);
-    else if (d.status === "pin-not-set") show("bad", "Code secret non défini dans le script", null);
-    else show("bad", "Réponse inattendue", null);
-  } catch (e) { console.error(e); $("msg").textContent = ""; show("bad", "Erreur de connexion, réessayez", null); }
-  busy = false;
+function badPin(d){
+  if (d.status === "bad-pin"){ show("bad", "Code secret incorrect", null); return true; }
+  if (d.status === "pin-not-set"){ show("bad", "Code secret non défini dans le script", null); return true; }
+  return false;
 }
+
+async function loadList(){
+  if (!$("pin").value.trim()){ $("msg").textContent = "Entrez d’abord le code secret."; return false; }
+  $("cnt").textContent = "Chargement de la liste…";
+  try {
+    const d = await api({ action: "list" });
+    if (badPin(d)){ $("cnt").textContent = ""; return false; }
+    store.set($("pin").value.trim());
+    list = {};
+    d.items.forEach(a => { list[a[0]] = { id: a[0], name: a[1], ville: a[2], tel: a[3], present: !!a[4], time: a[5] }; });
+    pending.forEach(id => { if (list[id]) list[id].present = true; });
+    $("cnt").textContent = "⚡ " + d.items.length + " inscrits chargés — vérification instantanée activée";
+    return true;
+  } catch (e) { console.error(e); $("cnt").textContent = "Liste non chargée : vérification normale (un peu plus lente)."; return false; }
+}
+
+function loadPhoto(id){
+  api({ action: "photo", id }).then(d => {
+    const el = $("ph");
+    if (d && d.photo && el && curId === id){ el.src = d.photo; el.hidden = false; }
+  }).catch(() => {});
+}
+
+async function syncPending(){
+  for (const id of [...pending]) {
+    try { const d = await api({ action: "verify", id }); if (d.status === "ok" || d.status === "already") pending.delete(id); } catch (e) {}
+  }
+}
+setInterval(syncPending, 10000);
+setInterval(() => { if (list && !document.hidden && !pending.size) loadList(); }, 60000);
 
 // Accepte un lien (…verification.html?id=INS-XXXX), un ancien QR "INS-XXXX|nom|…" ou un identifiant seul
 function idFrom(text){
   const t = String(text).trim();
-  try { const q = new URL(t).searchParams.get("id"); if (q) return q.trim(); } catch (e) {}
-  return t.split("|")[0].trim();
+  try { const q = new URL(t).searchParams.get("id"); if (q) return q.trim().toUpperCase(); } catch (e) {}
+  return t.split("|")[0].trim().toUpperCase();
+}
+
+async function check(id){
+  curId = id;
+  const local = list && list[id];
+  if (local) {
+    // Résultat immédiat depuis la liste chargée sur le téléphone
+    if (local.present){ show("already", "⚠️ DÉJÀ ENTRÉ", local); loadPhoto(id); return; }
+    local.present = true; local.time = nowStr(); pending.add(id);
+    show("ok", "✅ INSCRIT — ENTRÉE VALIDÉE", local); loadPhoto(id);
+    try {
+      const d = await api({ action: "verify", id });
+      if (d.status === "ok" || d.status === "already") pending.delete(id);
+      if (d.status === "already" && curId === id && pending.size === 0 && d.time !== local.time) {
+        local.time = d.time; show("already", "⚠️ DÉJÀ ENTRÉ", d); loadPhoto(id);
+      } else if (d.time) local.time = d.time;
+    } catch (e) { if (curId === id) show("ok", "✅ INSCRIT — ENTRÉE VALIDÉE", local, "Non synchronisé : réessai automatique"); }
+    return;
+  }
+  // Liste non chargée ou inscrit récent : vérification auprès du serveur
+  show("wait", "Vérification…", null);
+  try {
+    const d = await api({ action: "verify", id });
+    if (badPin(d)) return;
+    if (d.status === "ok"){ show("ok", "✅ INSCRIT — ENTRÉE VALIDÉE", d); loadPhoto(id); if (list) list[id] = { ...d, present: true }; }
+    else if (d.status === "already"){ show("already", "⚠️ DÉJÀ ENTRÉ", d); loadPhoto(id); }
+    else show("bad", "❌ NON INSCRIT", null);
+  } catch (e) { console.error(e); show("bad", "Erreur de connexion, réessayez", null); }
 }
 
 async function startCam(){
-  $("res").style.display = "none"; $("next").style.display = "none";
+  if (!list) loadList();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
     $("msg").textContent = "Caméra indisponible dans ce navigateur. Ouvrez cette page dans Chrome ou Safari (pas dans WhatsApp ou Facebook), ou scannez le QR code avec l’appareil photo du téléphone.";
     return;
@@ -109,7 +163,7 @@ async function startCam(){
   try {
     stream = stream && stream.active ? stream : await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
     const v = $("vid"); v.setAttribute("playsinline", ""); v.muted = true; v.srcObject = stream; await v.play();
-    $("cam").style.display = "block"; $("msg").textContent = "Placez le QR code dans le cadre.";
+    $("cam").style.display = "block"; $("msg").textContent = "Placez le QR code dans le cadre : le scan reste actif pour enchaîner.";
     if ("BarcodeDetector" in window && !detector) { try { detector = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { detector = null; } }
     scanning = true; tick();
   } catch (e) {
@@ -123,7 +177,7 @@ async function startCam(){
 async function tick(){
   if (!scanning) return;
   const v = $("vid");
-  if (!busy && v.readyState >= 2 && v.videoWidth){
+  if (v.readyState >= 2 && v.videoWidth){
     let text = "";
     try {
       if (detector){ const r = await detector.detect(v); if (r.length) text = r[0].rawValue; }
@@ -136,18 +190,19 @@ async function tick(){
       } else { $("msg").textContent = "Le lecteur de QR code n’a pas pu se charger. Actualisez la page ou saisissez l’identifiant."; scanning = false; return; }
     } catch (e) {}
     const id = text && idFrom(text);
-    if (id && /^INS-/i.test(id)){ scanning = false; verify(id); return; }
+    if (id && /^INS-/.test(id) && (id !== lastId || Date.now() - lastTs > 4000)){ lastId = id; lastTs = Date.now(); check(id); }
   }
   requestAnimationFrame(tick);
 }
 
 $("scan").onclick = startCam;
-$("next").onclick = startCam;
-$("go").onclick = () => { const id = idFrom($("manual").value); if (id){ scanning = false; verify(id); } };
+$("refresh").onclick = loadList;
+$("go").onclick = () => { const id = idFrom($("manual").value); if (id){ if (!list) loadList(); check(id); } };
 
 // Lien ouvert depuis l'appareil photo du téléphone : ...verification.html?id=INS-XXXXXX
 const qid = new URLSearchParams(location.search).get("id");
-if (qid){ $("manual").value = qid; if ($("pin").value) verify(qid); else $("msg").textContent = "Entrez le code secret, puis appuyez sur « Vérifier »."; }
+if ($("pin").value) loadList();
+if (qid){ $("manual").value = qid; if ($("pin").value) check(qid.toUpperCase()); else $("msg").textContent = "Entrez le code secret, puis appuyez sur « Vérifier »."; }
 </script>
 </body>
 </html>
