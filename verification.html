@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vérification à l’entrée</title>
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--text:#14211f;--muted:#5f6f6c;--accent:#0f766e;--accent2:#14b8a6;--border:#dbe3e1;--field:#f8faf9;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1514;--card:#16201f;--text:#eaf2f0;--muted:#9bb0ac;--border:#263836;--field:#101a19;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1514;--card:#16201f;--text:#eaf2f0;--muted:#9bb0ac;--border:#263836;--field:#101a19;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+header{background:linear-gradient(135deg,#0b3b36,#0f766e);color:#fff;padding:22px 16px;text-align:center}
+header h1{margin:0;font-size:1.25rem}header p{margin:4px 0 0;opacity:.85;font-size:.88rem}
+main{max-width:480px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:14px}
+label{display:block;font-weight:600;font-size:.82rem;color:var(--muted);margin:0 0 6px}
+input{width:100%;padding:12px 14px;font:inherit;color:var(--text);background:var(--field);border:1.5px solid var(--border);border-radius:12px}
+input:focus{outline:2px solid var(--accent2);outline-offset:1px}
+button{font:inherit;font-weight:700;cursor:pointer;width:100%;padding:13px;margin-top:12px;border:0;border-radius:12px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+button.sec{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent2)}
+#cam{position:relative;display:none;border-radius:14px;overflow:hidden;background:#000}
+#cam video{width:100%;display:block}
+#cam::after{content:"";position:absolute;inset:18% 18%;border:3px solid rgba(255,255,255,.85);border-radius:16px;pointer-events:none}
+.row{display:flex;gap:8px}.row input{flex:1}.row button{width:auto;margin-top:0;padding:0 18px}
+#res{display:none;text-align:center;border-radius:18px;padding:20px;color:#fff}
+#res.ok{background:#15803d}#res.already{background:#c2410c}#res.bad{background:#b91c1c}
+#res h2{margin:0 0 4px;font-size:1.4rem}
+#res img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid rgba(255,255,255,.9);margin:10px 0}
+#res .n{font-size:1.25rem;font-weight:800}#res .s{opacity:.92;font-size:.92rem}
+#msg{color:var(--muted);font-size:.85rem;margin-top:8px}
+</style>
+</head>
+<body>
+<header><h1>Vérification à l’entrée</h1><p>Scannez le QR code de l’inscrit</p></header>
+<main>
+  <div class="card">
+    <label for="pin">Code secret de l’organisation</label>
+    <input id="pin" type="password" autocomplete="off" placeholder="Code secret">
+    <button id="scan" type="button">📷 Scanner un QR code</button>
+    <div id="cam" style="margin-top:12px"><video id="vid" playsinline muted></video></div>
+    <div id="msg"></div>
+  </div>
+  <div class="card">
+    <label for="manual">Ou saisissez l’identifiant (ex. INS-AB12CD)</label>
+    <div class="row"><input id="manual" autocapitalize="characters" placeholder="INS-XXXXXX"><button id="go" type="button">Vérifier</button></div>
+  </div>
+  <div id="res"></div>
+  <button id="next" class="sec" type="button" style="display:none">Scanner le suivant</button>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyNrHRu3n_dxUvZrJnq7pAGkL-pb_AbVgm4ZDlJyBb0atWma99uhlA7SJZOvGLpGwFZjw/exec";
+const $ = id => document.getElementById(id);
+let stream = null, scanning = false, busy = false;
+
+try { $("pin").value = sessionStorage.getItem("pin") || ""; } catch (e) {}
+
+function show(cls, title, d){
+  const r = $("res"); r.className = cls; r.style.display = "block";
+  r.innerHTML = "<h2>" + title + "</h2>" +
+    (d && d.photo ? '<img alt="" src="' + d.photo + '">' : "") +
+    (d && d.name ? '<div class="n"></div><div class="s"></div>' : "");
+  if (d && d.name) {
+    r.querySelector(".n").textContent = d.name;
+    r.querySelector(".s").textContent = [d.id, d.ville, d.tel].filter(Boolean).join(" · ") + (d.time ? "  —  " + d.time : "");
+  }
+  $("next").style.display = "block";
+  try { navigator.vibrate && navigator.vibrate(cls === "ok" ? 120 : [120, 80, 120]); } catch (e) {}
+}
+
+async function verify(id){
+  const pin = $("pin").value.trim();
+  if (!pin){ $("msg").textContent = "Entrez d’abord le code secret."; return; }
+  try { sessionStorage.setItem("pin", pin); } catch (e) {}
+  busy = true; $("msg").textContent = "Vérification…";
+  try {
+    const r = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "verify", pin, id }) });
+    const d = JSON.parse(await r.text());
+    $("msg").textContent = "";
+    if (d.status === "ok") show("ok", "✅ INSCRIT — ENTRÉE VALIDÉE", d);
+    else if (d.status === "already") show("already", "⚠️ DÉJÀ ENTRÉ", d);
+    else if (d.status === "unknown") show("bad", "❌ NON INSCRIT", null);
+    else if (d.status === "bad-pin") show("bad", "Code secret incorrect", null);
+    else if (d.status === "pin-not-set") show("bad", "Code secret non défini dans le script", null);
+    else show("bad", "Réponse inattendue", null);
+  } catch (e) { console.error(e); $("msg").textContent = ""; show("bad", "Erreur de connexion, réessayez", null); }
+  busy = false;
+}
+
+function idFrom(text){ return String(text).split("|")[0].trim(); }
+
+async function startCam(){
+  $("res").style.display = "none"; $("next").style.display = "none";
+  try {
+    stream = stream || await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    const v = $("vid"); v.srcObject = stream; await v.play();
+    $("cam").style.display = "block"; scanning = true; tick();
+  } catch (e) { $("msg").textContent = "Caméra indisponible : autorisez l’accès à la caméra, ou saisissez l’identifiant ci-dessous."; }
+}
+
+function tick(){
+  if (!scanning) return;
+  const v = $("vid");
+  if (!busy && v.readyState === v.HAVE_ENOUGH_DATA){
+    const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(v, 0, 0);
+    const im = x.getImageData(0, 0, c.width, c.height);
+    const code = jsQR(im.data, im.width, im.height, { inversionAttempts: "dontInvert" });
+    if (code && /^INS-/i.test(idFrom(code.data))){ scanning = false; verify(idFrom(code.data)); return; }
+  }
+  requestAnimationFrame(tick);
+}
+
+$("scan").onclick = startCam;
+$("next").onclick = startCam;
+$("go").onclick = () => { const id = $("manual").value.trim(); if (id){ scanning = false; verify(id); } };
+</script>
+</body>
+</html>
