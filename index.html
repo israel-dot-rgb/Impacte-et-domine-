@@ -181,6 +181,12 @@ $("photo").onchange = e => {
   r.readAsDataURL(f);
 };
 
+function qrText(d){
+  // Texte ASCII compact : évite le dépassement de capacité de la librairie QR avec les accents
+  return [d.id, d.prenom + " " + d.nom, d.email, d.tel].join("|")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7E]/g, "");
+}
+
 function makeId(){
   const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let s = "";
@@ -263,7 +269,7 @@ $("go").onclick = async () => {
   try {
     const box = document.createElement("div");
     new QRCode(box, {
-      text: [d.id, d.prenom + " " + d.nom, d.email, d.tel, d.prog].join("|"),
+      text: qrText(d),
       width: 512, height: 512, correctLevel: QRCode.CorrectLevel.M
     });
     await new Promise(r => setTimeout(r, 80));
