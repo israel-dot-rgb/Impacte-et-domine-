@@ -120,7 +120,9 @@ async function saveToSheet(d){
   if (!SCRIPT_URL.startsWith("https://")) return "skip";
   try {
     const body = JSON.stringify({ ...d, photo: photoCanvas.toDataURL("image/jpeg", .8).split(",")[1] });
-    const r = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 45000);
+    const r = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body, signal: ctl.signal });
+    clearTimeout(to);
     return (await r.text()).trim();
   } catch (e) { console.error(e); return "error"; }
 }
@@ -255,18 +257,26 @@ $("go").onclick = async () => {
   btn.disabled = false; btn.classList.remove("busy"); btn.textContent = "Générer mon affiche";
   if (res === "error"){ err.textContent = "Enregistrement impossible, veuillez réessayer."; err.style.display = "block"; return; }
 
-  const box = document.createElement("div");
-  new QRCode(box, {
-    text: [d.id, d.prenom + " " + d.nom, d.email, d.tel, d.prog].join("|"),
-    width: 512, height: 512, correctLevel: QRCode.CorrectLevel.M
-  });
-  setTimeout(() => {
+  if (typeof QRCode === "undefined"){
+    err.textContent = "Le générateur de QR code n’a pas pu se charger. Désactivez votre bloqueur de publicités, vérifiez votre connexion, puis actualisez la page."; err.style.display = "block"; return;
+  }
+  try {
+    const box = document.createElement("div");
+    new QRCode(box, {
+      text: [d.id, d.prenom + " " + d.nom, d.email, d.tel, d.prog].join("|"),
+      width: 512, height: 512, correctLevel: QRCode.CorrectLevel.M
+    });
+    await new Promise(r => setTimeout(r, 80));
     const qc = box.querySelector("canvas");
+    if (!qc) throw new Error("QR code indisponible");
     const cv = drawPoster(d, qc, photoCanvas); const url = cv.toDataURL("image/png"); lastCv = cv; lastId = d.id;
     $("poster").src = url;
     $("formCard").style.display = "none"; $("result").style.display = "block"; setStep(2); burst();
     window.scrollTo(0, 0);
-  }, 50);
+  } catch (e) {
+    console.error(e);
+    err.textContent = "Impossible de générer l’affiche (" + ((e && e.message) || e) + "). Actualisez la page et réessayez."; err.style.display = "block";
+  }
 };
 
 $("again").onclick = () => {
