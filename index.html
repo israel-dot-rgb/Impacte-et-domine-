@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Inscription · IMPACTE ET DOMINE PAR LA PAROLE DE DIEU</title>
+<title>Inscription · Éveil d’une Génération Puissante pour Christ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -72,7 +72,7 @@ button.busy::after{content:"";display:inline-block;width:15px;height:15px;margin
   <div class="blob b1"></div><div class="blob b2"></div>
   <div class="wrap">
     <span class="badge">✦ INSCRIPTION OUVERTE</span>
-    <h1>IMPACTE ET DOMINE <span>PAR LA PAROLE DE DIEU</span></h1>
+    <h1>Éveil d’une Génération Puissante <span>pour Christ</span></h1>
     <p class="sub">Inscrivez-vous et recevez votre affiche personnalisée avec votre QR code.</p>
     <div class="chips"><span>📅 Sam. 26 décembre</span><span>🕕 18H GMT</span><span>📍 Maison des Jeunes d’Amadahomé</span></div>
   </div>
@@ -91,7 +91,7 @@ button.busy::after{content:"";display:inline-block;width:15px;height:15px;margin
       <div><label class="l" for="ville">Ville</label><input id="ville" autocomplete="address-level2" placeholder="Votre ville"></div>
     </div>
     <label class="l" for="prog">Programme</label>
-    <select id="prog"><option>IMPACTE ET DOMINE PAR LA PAROLE DE DIEU</option></select>
+    <select id="prog"><option>Éveil d’une Génération Puissante pour Christ</option></select>
     <label class="drop" id="drop" for="photo"><span class="ph">📷</span><img id="prev" alt="" hidden><b id="dropT">Ajouter ma photo de profil</b><small>Touchez pour choisir ou prendre une photo</small></label>
     <input id="photo" type="file" accept="image/*" hidden>
     <div id="err"></div>
@@ -142,8 +142,8 @@ async function saveFile(filename, blob){
 $("dlPng").onclick = () => lastCv && lastCv.toBlob(b => saveFile("affiche-" + lastId + ".png", b), "image/png");
 $("dlPdf").onclick = () => {
   if (!lastCv || !window.jspdf) return;
-  const pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "px", format: [800, 1434] });
-  pdf.addImage(lastCv.toDataURL("image/jpeg", .92), "JPEG", 0, 0, 800, 1434);
+  const pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "px", format: [lastCv.width, lastCv.height] });
+  pdf.addImage(lastCv.toDataURL("image/jpeg", .92), "JPEG", 0, 0, lastCv.width, lastCv.height);
   saveFile("affiche-" + lastId + ".pdf", pdf.output("blob"));
 };
 
@@ -253,7 +253,6 @@ $("go").onclick = async () => {
   const btn = $("go"); btn.disabled = true; btn.classList.add("busy"); btn.textContent = "Enregistrement…";
   const res = await saveToSheet(d);
   btn.disabled = false; btn.classList.remove("busy"); btn.textContent = "Générer mon affiche";
-  if (res === "duplicate"){ err.textContent = "Cette adresse e-mail est déjà inscrite."; err.style.display = "block"; return; }
   if (res === "error"){ err.textContent = "Enregistrement impossible, veuillez réessayer."; err.style.display = "block"; return; }
 
   const box = document.createElement("div");
