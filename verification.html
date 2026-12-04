@@ -53,9 +53,13 @@ button.sec{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 2px
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyNrHRu3n_dxUvZrJnq7pAGkL-pb_AbVgm4ZDlJyBb0atWma99uhlA7SJZOvGLpGwFZjw/exec";
 const $ = id => document.getElementById(id);
-let stream = null, scanning = false, busy = false;
-
-try { $("pin").value = sessionStorage.getItem("pin") || ""; } catch (e) {}
+let stream = null, scanning = false, busy = false, detector = null;
+const scratch = document.createElement("canvas");
+const store = {
+  get(){ try { return localStorage.getItem("pin") || ""; } catch (e) { return ""; } },
+  set(v){ try { localStorage.setItem("pin", v); } catch (e) {} }
+};
+$("pin").value = store.get();
 
 function show(cls, title, d){
   const r = $("res"); r.className = cls; r.style.display = "block";
@@ -73,7 +77,7 @@ function show(cls, title, d){
 async function verify(id){
   const pin = $("pin").value.trim();
   if (!pin){ $("msg").textContent = "Entrez d’abord le code secret."; return; }
-  try { sessionStorage.setItem("pin", pin); } catch (e) {}
+  store.set(pin);
   busy = true; $("msg").textContent = "Vérification…";
   try {
     const r = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "verify", pin, id }) });
@@ -89,33 +93,61 @@ async function verify(id){
   busy = false;
 }
 
-function idFrom(text){ return String(text).split("|")[0].trim(); }
+// Accepte un lien (…verification.html?id=INS-XXXX), un ancien QR "INS-XXXX|nom|…" ou un identifiant seul
+function idFrom(text){
+  const t = String(text).trim();
+  try { const q = new URL(t).searchParams.get("id"); if (q) return q.trim(); } catch (e) {}
+  return t.split("|")[0].trim();
+}
 
 async function startCam(){
   $("res").style.display = "none"; $("next").style.display = "none";
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    $("msg").textContent = "Caméra indisponible dans ce navigateur. Ouvrez cette page dans Chrome ou Safari (pas dans WhatsApp ou Facebook), ou scannez le QR code avec l’appareil photo du téléphone.";
+    return;
+  }
   try {
-    stream = stream || await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-    const v = $("vid"); v.srcObject = stream; await v.play();
-    $("cam").style.display = "block"; scanning = true; tick();
-  } catch (e) { $("msg").textContent = "Caméra indisponible : autorisez l’accès à la caméra, ou saisissez l’identifiant ci-dessous."; }
+    stream = stream && stream.active ? stream : await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+    const v = $("vid"); v.setAttribute("playsinline", ""); v.muted = true; v.srcObject = stream; await v.play();
+    $("cam").style.display = "block"; $("msg").textContent = "Placez le QR code dans le cadre.";
+    if ("BarcodeDetector" in window && !detector) { try { detector = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { detector = null; } }
+    scanning = true; tick();
+  } catch (e) {
+    const n = e && e.name;
+    $("msg").textContent = n === "NotAllowedError"
+      ? "Accès à la caméra refusé : autorisez la caméra pour ce site dans les réglages du navigateur, puis réessayez."
+      : "Impossible d’ouvrir la caméra (" + (n || "erreur") + "). Scannez le QR avec l’appareil photo du téléphone, ou saisissez l’identifiant.";
+  }
 }
 
-function tick(){
+async function tick(){
   if (!scanning) return;
   const v = $("vid");
-  if (!busy && v.readyState === v.HAVE_ENOUGH_DATA){
-    const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
-    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(v, 0, 0);
-    const im = x.getImageData(0, 0, c.width, c.height);
-    const code = jsQR(im.data, im.width, im.height, { inversionAttempts: "dontInvert" });
-    if (code && /^INS-/i.test(idFrom(code.data))){ scanning = false; verify(idFrom(code.data)); return; }
+  if (!busy && v.readyState >= 2 && v.videoWidth){
+    let text = "";
+    try {
+      if (detector){ const r = await detector.detect(v); if (r.length) text = r[0].rawValue; }
+      else if (typeof jsQR === "function"){
+        const k = Math.min(1, 720 / v.videoWidth), w = Math.round(v.videoWidth * k), h = Math.round(v.videoHeight * k);
+        scratch.width = w; scratch.height = h;
+        const x = scratch.getContext("2d", { willReadFrequently: true }); x.drawImage(v, 0, 0, w, h);
+        const im = x.getImageData(0, 0, w, h), code = jsQR(im.data, w, h, { inversionAttempts: "attemptBoth" });
+        if (code) text = code.data;
+      } else { $("msg").textContent = "Le lecteur de QR code n’a pas pu se charger. Actualisez la page ou saisissez l’identifiant."; scanning = false; return; }
+    } catch (e) {}
+    const id = text && idFrom(text);
+    if (id && /^INS-/i.test(id)){ scanning = false; verify(id); return; }
   }
   requestAnimationFrame(tick);
 }
 
 $("scan").onclick = startCam;
 $("next").onclick = startCam;
-$("go").onclick = () => { const id = $("manual").value.trim(); if (id){ scanning = false; verify(id); } };
+$("go").onclick = () => { const id = idFrom($("manual").value); if (id){ scanning = false; verify(id); } };
+
+// Lien ouvert depuis l'appareil photo du téléphone : ...verification.html?id=INS-XXXXXX
+const qid = new URLSearchParams(location.search).get("id");
+if (qid){ $("manual").value = qid; if ($("pin").value) verify(qid); else $("msg").textContent = "Entrez le code secret, puis appuyez sur « Vérifier »."; }
 </script>
 </body>
 </html>
